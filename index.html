@@ -70,6 +70,14 @@
   </div>
 </section>
 
+<section class="screens" aria-label="Screenshots">
+  <figure class="shot wide"><a href="images/homepage.webp"><img src="images/homepage.webp" alt="Homepage dashboard listing every self-hosted app with its up or down status" width="1600" height="829" loading="lazy" decoding="async"></a><figcaption>The start page on the Infrastructure box. Every tile is a live health check.</figcaption></figure>
+  <div class="pair">
+    <figure class="shot"><a href="images/proxmox.webp"><img src="images/proxmox.webp" alt="Proxmox datacenter summary showing seven VMs and two containers with CPU, memory and storage gauges" width="1600" height="637" loading="lazy" decoding="async"></a><figcaption>Proxmox: 6 VMs and 2 containers running, AI-Server off.</figcaption></figure>
+    <figure class="shot"><a href="images/truenas.webp"><img src="images/truenas.webp" alt="TrueNAS storage dashboard showing a healthy RAIDZ1 pool at 48.9% used" width="1400" height="400" loading="lazy" decoding="async"></a><figcaption>TrueNAS: one RAIDZ1 pool, no scrub errors.</figcaption></figure>
+  </div>
+</section>
+
 <main class="servers">
 
   <article class="server" id="core">
@@ -122,6 +130,10 @@
         <tr><td>Hermes</td><td>Discord bot that runs the lab: container status, logs, backups, restarts and an LLM assistant, limited to an allowlist</td><td>8096</td></tr>
       </tbody>
     </table>
+    <div class="pair apps">
+      <figure class="shot"><a href="images/form.webp"><img src="images/form.webp" alt="Form app today view with a training heatmap, daily nutrition targets and the day's workout" width="914" height="750" loading="lazy" decoding="async"></a><figcaption>Form, the fitness app.</figcaption></figure>
+      <figure class="shot"><a href="images/hermes.webp"><img src="images/hermes.webp" alt="Discord message from the Hermes bot listing containers with their health, CPU and memory" width="597" height="473" loading="lazy" decoding="async"></a><figcaption>Hermes answering /status in Discord.</figcaption></figure>
+    </div>
 
     <h3>Plumbing</h3>
     <table>
@@ -161,6 +173,7 @@
         (สอวน.) olympiad camp at the Walailak University centre. It is published through a Cloudflare Tunnel,
         so no port is open to the internet.</p>
     </header>
+    <figure class="shot wide"><a href="images/grader.webp"><img src="images/grader.webp" alt="Grader home page with a list of starter problems and their difficulty" width="1600" height="453" loading="lazy" decoding="async"></a><figcaption>The grader's public home page.</figcaption></figure>
   </article>
 
   <article class="server" id="trade">
@@ -230,6 +243,7 @@
         and the Minecraft server through playit.gg. Core-Server also filters its own ports with UFW.</p>
     </div>
   </div>
+  <figure class="shot wide"><a href="images/uptime-kuma.webp"><img src="images/uptime-kuma.webp" alt="Uptime Kuma list of monitors, mostly at 100%, including a check for each nightly backup" width="1600" height="829" loading="lazy" decoding="async"></a><figcaption>Uptime Kuma. Each nightly backup reports in as its own monitor.</figcaption></figure>
 
   <h2>Problems I have tracked down</h2>
   <dl class="fixes">

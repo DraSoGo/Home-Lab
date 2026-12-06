@@ -186,10 +186,6 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; width: 6rem;
 .ops-grid h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; font-variation-settings: "wdth" 110; }
 .ops-grid p { margin: 0; color: var(--ink-soft); }
 
-.fixes { margin: 0; max-width: 48rem; }
-.fixes dt { font-weight: 700; font-size: 1.1rem; font-variation-settings: "wdth" 112; margin-top: 1.5rem; padding-left: 1rem; border-left: 3px solid var(--signal); }
-.fixes dt:first-child { margin-top: 0; }
-.fixes dd { margin: 0.35rem 0 0; padding-left: 1rem; color: var(--ink-soft); }
 
 .foot { border-top: 1px solid var(--rule); padding-block: 1.5rem 2.5rem; color: var(--ink-soft); font-size: 0.9rem; }
 .foot p { margin: 0; }

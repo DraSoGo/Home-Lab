@@ -244,20 +244,6 @@
     </div>
   </div>
   <figure class="shot wide"><a href="images/uptime-kuma.webp"><img src="images/uptime-kuma.webp" alt="Uptime Kuma list of monitors, mostly at 100%, including a check for each nightly backup" width="1600" height="829" loading="lazy" decoding="async"></a><figcaption>Uptime Kuma. Each nightly backup reports in as its own monitor.</figcaption></figure>
-
-  <h2>Problems I have tracked down</h2>
-  <dl class="fixes">
-    <dt>Slow VM disks on the NAS</dt>
-    <dd>VMs on the NAS stalled for minutes at a time. Measured each layer and found every small synchronous write waiting
-      on the HDD pool: 92 ms each over NFS against 1.5 ms on the local SSD. Changing the dataset's sync policy
-      brought it to 0.6 ms and host I/O pressure from 34% to under 3%.</dd>
-    <dt>Network card dropping out</dt>
-    <dd>The host's Intel I219 reported hundreds of "Hardware Unit Hang" resets, taking the NFS storage with it.
-      Turning off TCP and generic segmentation offload on that card stopped it.</dd>
-    <dt>A trading VM that froze in bursts</dt>
-    <dd>Windows was paging MetaTrader out of memory and reading it back from slow disk. Matched the freezes to
-      per-minute host metrics, then resized the VM from 8 to 12 GB and 2 to 4 cores.</dd>
-  </dl>
 </section>
 
 <footer class="foot">

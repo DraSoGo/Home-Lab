@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraSoGo's homelab</title>
+<meta name="description" content="A self-hosted lab on one Proxmox host and a TrueNAS box: what runs where, and why.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="who"><a href="https://github.com/DraSoGo">DraSoGo</a></p>
+  <h1>Nine machines on one Proxmox host, with a TrueNAS box behind them.</h1>
+  <p class="lede">This is the homelab I build and run myself: a Proxmox host and a TrueNAS storage server that together carry my
+    daily apps, a competitive-programming grader used by students, a trading research lab, a security research box,
+    and servers for friends. Everything below is live.</p>
+</header>
+
+<section class="rack" aria-label="Hardware overview">
+  <div class="chassis">
+    <div class="chassis-head">
+      <h2>HP800-G5</h2>
+      <p>Proxmox VE 9.2 hypervisor</p>
+      <ul class="spec">
+        <li>Intel Core i9-9900K, 8 cores / 16 threads</li>
+        <li>64 GB RAM</li>
+        <li>256 GB SSD (host and fast VM disks)</li>
+        <li>1 GbE, bridge on 192.168.1.0/24</li>
+      </ul>
+    </div>
+    <ol class="slots">
+      <li><a href="#core"><span class="led on" title="Running"></span><span class="id">100</span><span class="name">Core-Server</span><span class="role">Daily self-hosted apps, 20+ containers</span></a></li>
+      <li><a href="#infra"><span class="led on" title="Running"></span><span class="id">101</span><span class="name">Infrastructure</span><span class="role">Monitoring, DNS, remote access</span></a></li>
+      <li><a href="#oj"><span class="led on" title="Running"></span><span class="id">102</span><span class="name">OJ-Server</span><span class="role">Public online judge for students</span></a></li>
+      <li><a href="#ai"><span class="led" title="Powered off until needed"></span><span class="id">103</span><span class="name">AI-Server</span><span class="role">Local LLM experiments</span></a></li>
+      <li><a href="#trade"><span class="led on" title="Running"></span><span class="id">104</span><span class="name">Trade-Server</span><span class="role">Algorithmic trading research</span></a></li>
+      <li><a href="#minecraft"><span class="led on" title="Running"></span><span class="id">105</span><span class="name">minecraft-server</span><span class="role">Game server for friends</span></a></li>
+      <li><a href="#friends"><span class="led on" title="Running"></span><span class="id">106</span><span class="name">Pokpong-Server</span><span class="role">Hosted for a friend</span></a></li>
+      <li><a href="#friends"><span class="led on" title="Running"></span><span class="id">107</span><span class="name">Pipe-Server</span><span class="role">Hosted for a friend</span></a></li>
+      <li><a href="#kali"><span class="led on" title="Running"></span><span class="id">108</span><span class="name">Kali-Server</span><span class="role">Security research and bug bounty</span></a></li>
+    </ol>
+  </div>
+
+  <div class="chassis nas">
+    <div class="chassis-head">
+      <h2>TrueNAS</h2>
+      <p>Storage for VM disks, app data and backups</p>
+      <ul class="spec">
+        <li>RAIDZ1 across 3 × 1 TB HDD, 1.75 TiB usable</li>
+        <li>128 GB NVMe boot pool</li>
+        <li>NFS for VM disks, SMB for app data</li>
+        <li>Weekly scrub, snapshots</li>
+      </ul>
+    </div>
+    <div class="bays" aria-hidden="true">
+      <span class="bay"><span class="led on"></span>disk 1</span>
+      <span class="bay"><span class="led on"></span>disk 2</span>
+      <span class="bay"><span class="led on"></span>disk 3</span>
+    </div>
+    <ul class="datasets">
+      <li><b>proxmox</b> VM disks for six guests</li>
+      <li><b>proxmox-apps</b> Core-Server's data disk</li>
+      <li><b>immich, nextcloud, paperless, navidrome</b> app data</li>
+      <li><b>server-backup</b> nightly database dumps</li>
+    </ul>
+  </div>
+</section>
+
+<main class="servers">
+
+  <article class="server" id="core">
+    <header>
+      <h2>Core-Server</h2>
+      <p class="facts">VM 100, Ubuntu 24.04, 2 vCPU, 8 GB, 60 GB SSD plus 100 GB on the NAS, 192.168.1.48</p>
+      <p>The machine I use every day. Each app lives in its own Compose project under <code>/srv/docker/apps/</code>,
+        with its data on the NAS and a systemd timer that dumps its database every night.</p>
+    </header>
+
+    <h3>Files, photos and documents</h3>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>Immich</td><td>Photo library with machine-learning search and face grouping</td><td>2283</td></tr>
+        <tr><td>Nextcloud 34</td><td>Personal cloud drive, with Postgres and Redis</td><td>8081</td></tr>
+        <tr><td>Paperless-ngx</td><td>Scans, OCRs and indexes paper documents dropped on a NAS share</td><td>8000</td></tr>
+        <tr><td>Vaultwarden</td><td>Password manager, served only over HTTPS through Caddy</td><td>443</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Notes, study and planning</h3>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>AFFiNE</td><td>Notes, lecture notes and tasks</td><td>10443</td></tr>
+        <tr><td>Calendar Web</td><td>One calendar that merges AFFiNE deadlines with Google Calendar</td><td>10444</td></tr>
+        <tr><td>MyCourseVille browser</td><td>Headless browser that pulls assignments from my university's course site for n8n</td><td>internal</td></tr>
+        <tr><td>n8n</td><td>Workflow automation that ties the apps together</td><td>5678</td></tr>
+        <tr><td>Karakeep</td><td>Bookmarks and read-later, with headless Chrome and Meilisearch</td><td>3010</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Media and home</h3>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>Navidrome</td><td>Music streaming from the NAS</td><td>4533</td></tr>
+        <tr><td>spotDL</td><td>Syncs my playlists into the music library every night</td><td>cron</td></tr>
+        <tr><td>Pinchflat</td><td>Archives YouTube channels I follow</td><td>8946</td></tr>
+        <tr><td>Mealie</td><td>Recipe manager and meal planner</td><td>9925</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Apps I wrote</h3>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>Form</td><td>Django app for workouts, nutrition and body tracking, with AI coaching, a background worker and Postgres</td><td>8095</td></tr>
+        <tr><td>Hermes</td><td>Discord bot that runs the lab: container status, logs, backups, restarts and an LLM assistant, limited to an allowlist</td><td>8096</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Plumbing</h3>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>Caddy</td><td>Reverse proxy with an internal certificate authority for LAN HTTPS</td><td>80, 443</td></tr>
+        <tr><td>Beszel, Dozzle and Portainer agents</td><td>Report metrics, logs and containers to the Infrastructure box</td><td>agent</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <article class="server" id="infra">
+    <header>
+      <h2>Infrastructure</h2>
+      <p class="facts">Container 101, Debian LXC, 1 vCPU, 2 GB, 192.168.1.46</p>
+      <p>The first guest to boot. It watches everything else and is the way in from outside the house.</p>
+    </header>
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Port</th></tr></thead>
+      <tbody>
+        <tr><td>Homepage</td><td>Start page with live status for every service</td><td>3000</td></tr>
+        <tr><td>Uptime Kuma</td><td>Health checks and alerts, including backup success hooks</td><td>3001</td></tr>
+        <tr><td>Beszel</td><td>CPU, memory and disk history for every machine</td><td>8090</td></tr>
+        <tr><td>Dozzle</td><td>Live container logs across all hosts</td><td>8888</td></tr>
+        <tr><td>Portainer</td><td>Container management across all hosts</td><td>9443</td></tr>
+        <tr><td>Glances and a TrueNAS exporter</td><td>Host and dataset metrics for the dashboard</td><td>internal</td></tr>
+        <tr><td>dnsmasq</td><td>Local DNS for the lab</td><td>53</td></tr>
+        <tr><td>Tailscale</td><td>Subnet router, so the whole LAN is reachable from my phone and laptop</td><td>VPN</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <article class="server" id="oj">
+    <header>
+      <h2>OJ-Server</h2>
+      <p class="facts">VM 102, Ubuntu, 2 vCPU, 4 GB, 100 GB on the NAS</p>
+      <p>Hosts <a href="https://www.nonbangkokgrader.com/">nonbangkokgrader.com</a>, an online judge for
+        competitive programming. Anyone can practise on it, and it runs the grading for the POSN
+        (สอวน.) olympiad camp at the Walailak University centre. It is published through a Cloudflare Tunnel,
+        so no port is open to the internet.</p>
+    </header>
+  </article>
+
+  <article class="server" id="trade">
+    <header>
+      <h2>Trade-Server</h2>
+      <p class="facts">VM 104, Windows 11, 4 vCPU, 12 GB, 80 GB on the NAS</p>
+      <p>A research lab for algorithmic trading. MetaTrader 5 runs next to a Python strategy runner, a watchdog that
+        restarts anything that hangs, and daily audits that reconcile every trade against the broker's history.
+        AI agents run the research loop: backtests with out-of-sample and walk-forward checks, and a supervised
+        trial on a demo account. Hard loss limits live in code, not in the agents.</p>
+    </header>
+  </article>
+
+  <article class="server" id="kali">
+    <header>
+      <h2>Kali-Server</h2>
+      <p class="facts">VM 108, Kali Linux 2026.3, 8 vCPU, 16 GB, 100 GB on the NAS, 192.168.1.20</p>
+      <p>My security research box for bug bounty programmes on HackerOne and Bugcrowd. Targets are rebuilt
+        locally as throwaway Docker labs, so testing never touches anyone's production systems. An AI agent
+        session runs here headless and I drive it remotely.</p>
+    </header>
+  </article>
+
+  <article class="server" id="minecraft">
+    <header>
+      <h2>minecraft-server</h2>
+      <p class="facts">Container 105, Debian LXC, 4 vCPU, 8 GB, 192.168.1.40</p>
+      <p>A Java Minecraft server for friends in Docker, reachable from outside through a playit.gg tunnel,
+        with the same monitoring agents as the other machines.</p>
+    </header>
+  </article>
+
+  <article class="server" id="ai">
+    <header>
+      <h2>AI-Server</h2>
+      <p class="facts">VM 103, Ubuntu, 2 vCPU, 16 GB, powered off until needed</p>
+      <p>For running language models locally. It stays off by default so its memory is free for everything else.</p>
+    </header>
+  </article>
+
+  <article class="server" id="friends">
+    <header>
+      <h2>Pokpong-Server and Pipe-Server</h2>
+      <p class="facts">VMs 106 and 107, Linux, 2 vCPU each</p>
+      <p>Servers I host for friends.</p>
+    </header>
+  </article>
+
+</main>
+
+<section class="ops">
+  <h2>How it is kept running</h2>
+  <div class="ops-grid">
+    <div>
+      <h3>Backups</h3>
+      <p>Every database is dumped to the NAS by a systemd timer each night, and the apps I wrote get an automated
+        restore test every week. Proxmox takes a weekly snapshot backup of the trading VM.</p>
+    </div>
+    <div>
+      <h3>Monitoring</h3>
+      <p>Uptime Kuma checks every service and each backup reports in. Beszel keeps resource history, and a timer
+        checks every five minutes that the NAS shares are still mounted.</p>
+    </div>
+    <div>
+      <h3>Access</h3>
+      <p>Nothing is port-forwarded. I reach the lab over Tailscale, the grader goes out through Cloudflare Tunnel,
+        and the Minecraft server through playit.gg. Core-Server also filters its own ports with UFW.</p>
+    </div>
+  </div>
+
+  <h2>Problems I have tracked down</h2>
+  <dl class="fixes">
+    <dt>Slow VM disks on the NAS</dt>
+    <dd>VMs on the NAS stalled for minutes at a time. Measured each layer and found every small synchronous write waiting
+      on the HDD pool: 92 ms each over NFS against 1.5 ms on the local SSD. Changing the dataset's sync policy
+      brought it to 0.6 ms and host I/O pressure from 34% to under 3%.</dd>
+    <dt>Network card dropping out</dt>
+    <dd>The host's Intel I219 reported hundreds of "Hardware Unit Hang" resets, taking the NFS storage with it.
+      Turning off TCP and generic segmentation offload on that card stopped it.</dd>
+    <dt>A trading VM that froze in bursts</dt>
+    <dd>Windows was paging MetaTrader out of memory and reading it back from slow disk. Matched the freezes to
+      per-minute host metrics, then resized the VM from 8 to 12 GB and 2 to 4 cores.</dd>
+  </dl>
+</section>
+
+<footer class="foot">
+  <p>Built and maintained by <a href="https://github.com/DraSoGo">DraSoGo</a>. Addresses shown are private LAN addresses.</p>
+</footer>
+
+</body>
+</html>
